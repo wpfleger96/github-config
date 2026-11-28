@@ -12,8 +12,8 @@ gh infra apply github/ --force-secrets     # Re-apply secrets (values can't be d
 ./actionlint <file.yml>                    # Lint a specific workflow template
 ```
 
-> **Local gh-infra binary:** Build the same commit CI builds (pinned in `.gh-infra-ref`). The local checkout sits on `main`, so check out the SHA explicitly:
-> `cd ~/Development/gh-infra && git fetch origin && git checkout "$(cat ~/Development/github-config/.gh-infra-ref)" && go build -o gh-infra ./cmd/gh-infra/`
+> **Local gh-infra binary:** Build the same ref CI builds (a release tag or `dev` SHA, pinned in `.gh-infra-ref`). The local checkout sits on `main`, so check out the ref explicitly:
+> `cd ~/Development/gh-infra && git fetch origin --tags && git checkout "$(cat ~/Development/github-config/.gh-infra-ref)" && go build -o gh-infra ./cmd/gh-infra/`
 > The build needs the Go version in gh-infra's `go.mod`; an older local Go downloads it automatically unless `GOTOOLCHAIN=local`.
 
 ## Managed Repos
@@ -109,7 +109,7 @@ Exception: `pull_request_template.md` has no header. `squash_merge_commit_messag
 
 1. **`ci-python.yml` excluded from actionlint** — `<% %>` directives are not valid YAML; CI explicitly skips it. Don't "fix" the syntax errors — they're intentional template directives.
 
-2. **gh-infra is pinned to a `wpfleger96/gh-infra` `dev` commit** — all 4 CI workflows fetch the SHA in `.gh-infra-ref`; bump it after every `dev` rebuild. `dev` is `upstream/main` with the in-flight [gh-infra#321](https://github.com/babarot/gh-infra/pull/321) (`security.secret_scanning` / `secret_scanning_push_protection`) merged in, and is rebuilt from `upstream/main` as upstream moves. Local builds must use the same SHA. Switch to a pinned release once gh-infra#321 ships.
+2. **gh-infra is pinned via `.gh-infra-ref`** — all 4 CI workflows fetch that ref from `wpfleger96/gh-infra` and build from source; local builds must use the same ref. By default it pins an upstream release tag (push the tag to the fork first: `git fetch upstream --tags && git push origin <tag>`). While one of our upstream PRs awaits merge and release, pin a `dev` SHA instead: rebuild `dev` from `upstream/main`, merge in the PR branch, push, then set the SHA. Switch back to a release tag once the PR ships. Renovate doesn't bump this file, so moving to a new release is a manual one-line change.
 
 3. **Private repos ignore `allow_auto_merge`** — GitHub Free plan silently accepts the API call but never applies it without rulesets. `allow_auto_merge` lives only in `repos-public.yaml` `defaults.spec.merge_strategy`; adding it to `repos-private.yaml` causes infinite plan drift.
 
