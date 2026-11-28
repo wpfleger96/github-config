@@ -126,3 +126,22 @@ repositories:
   spec:
     actions:
       enabled: false
+- name: shell-configs
+  spec:
+    description: "Declarative dev environment manager — shell configs, packages, VS Code/Cursor settings and extensions, git, GPG signing, gh CLI extensions, and iTerm2 profiles"
+    topics:
+    - python
+    - dotfiles
+    - shell
+    - cli
+    # Deliberate exception to the private profile: release-please needs the
+    # release-app token to cut the releases that `shell-configs upgrade` checks
+    # for. Same shape as the repos-public.yaml defaults.
+    variables:
+    - name: RELEASE_APP_ID
+      value: "3648544"
+    - name: RELEASE_APP_CLIENT_ID
+      value: "Iv23lidipoTqvoMln1Di"
+    secrets:
+    - name: RELEASE_APP_PRIVATE_KEY
+      value: "${ENV_RELEASE_APP_PRIVATE_KEY}"
