@@ -13,7 +13,7 @@ spec:
     - SNORE
     - shell-configs
     - meowdb
-    - buzz-plugin
+    - buzz-plugins
 
   files:
     - path: .github/ISSUE_TEMPLATE/bug_report.yml

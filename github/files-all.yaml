@@ -22,7 +22,7 @@ spec:
     - envsync
     - BOOTLEG
     - chartright
-    - buzz-plugin
+    - buzz-plugins
 
   files:
     - path: renovate.json
