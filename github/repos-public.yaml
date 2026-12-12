@@ -242,3 +242,14 @@ repositories:
     - python
     - fastapi
     - sqlite
+- name: buzz-plugins
+  # Self-managed CI (TypeScript); keeps the default `main` ruleset because
+  # its CI will emit a `checks` job like github-config's.
+  spec:
+    visibility: public
+    description: "Personal Buzz plugins, written in TypeScript"
+    topics:
+    - typescript
+    - buzz
+    - nostr
+    - plugins
