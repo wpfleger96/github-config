@@ -28,6 +28,7 @@ gh infra apply github/ --force-secrets     # Re-apply secrets (values can't be d
 | SNORE | public | CI+Deps+Justfile+Hooks+Release | `vars: web: "ui", web_pm: "pnpm"` on ci.yml + Justfile; `e2e: "true"` on ci.yml; `manual_only: "true"` on release.yml |
 | shell-configs | public | CI+Deps+Justfile+Hooks+Release | `vars: shell: "true"` on ci.yml + Justfile; `e2e: "true"` on ci.yml |
 | meowdb | public | CI+Deps+Justfile+Hooks+Release | — |
+| buzz-plugin | public | Deps (CI self-managed) | — |
 | recall | private | CI (CI+Deps+Justfile) | `vars: git_identity: "true"` on ci.yml |
 | homelabconfigs | private | Deps (CI + Justfile self-managed) | `source: ./templates/renovate-homelabconfigs.json` on renovate.json (repo-specific `packageRules`) |
 | syncify | private | CI+Deps+Hooks (Justfile self-managed) | `vars: web: "ui/web", web_pm: "npm"` on ci.yml |
@@ -42,15 +43,15 @@ gh infra apply github/ --force-secrets     # Re-apply secrets (values can't be d
 
 ```
 github/
-  files-all.yaml       # renovate.json + auto-approve.yml + pull_request_template.md → 13 repos
+  files-all.yaml       # renovate.json + auto-approve.yml + pull_request_template.md → 14 repos
                        # (all but github-config, medical, financial, learning-journal)
-  files-ci.yaml        # ci.yml → 11 repos (github-config, homelabconfigs, chartright self-manage CI)
+  files-ci.yaml        # ci.yml → 11 repos (github-config, homelabconfigs, chartright, buzz-plugin self-manage CI)
   files-full.yaml      # publish.yml → 3 PyPI repos
-  files-hooks.yaml     # .hooks/pre-commit → 11 repos (github-config, homelabconfigs, chartright excluded)
-  files-issues.yaml    # .github/ISSUE_TEMPLATE/ issue forms → 7 public repos (all but github-config)
-  files-justfile.yaml  # Justfile → 10 repos (github-config, homelabconfigs, syncify, chartright excluded)
+  files-hooks.yaml     # .hooks/pre-commit → 11 repos (github-config, homelabconfigs, chartright, buzz-plugin excluded)
+  files-issues.yaml    # .github/ISSUE_TEMPLATE/ issue forms → 8 public repos (all but github-config)
+  files-justfile.yaml  # Justfile → 10 repos (github-config, homelabconfigs, syncify, chartright, buzz-plugin excluded)
   files-release.yaml   # release.yml + release-please-config.json → 6 release-tier repos
-  repos-public.yaml    # RepositorySet: 8 public repos. Defaults = shared settings + public profile
+  repos-public.yaml    # RepositorySet: 9 public repos. Defaults = shared settings + public profile
                        # (auto-merge, rulesets, fork PR approval, secret scanning,
                        # release-app vars/secret);
                        # each entry sets visibility: public; the e2e ruleset is a per-entry YAML anchor
@@ -97,7 +98,7 @@ renovate-config/
 ```
 Exception: `pull_request_template.md` has no header. `squash_merge_commit_message: PR_BODY` makes the PR body the squash commit body, so any header or comment would land in every commit on `main`.
 
-**Self-managed CI** — repos with non-standard CI requirements (multi-component stacks, non-Python toolchains) own their `.github/workflows/ci.yml` directly. github-config manages only shared configs (`renovate.json`, `auto-approve.yml`, the PR template) for these repos via `files-all.yaml`. Currently self-managed: github-config (Go-based gh-infra), homelabconfigs (Terraform + Ansible), chartright (pnpm/TypeScript monorepo). **Public self-managed repos need a per-repo `rulesets` override in their `repos-public.yaml` entry** unless their CI emits the contexts the default ruleset requires (`checks`). github-config's CI emits `checks`, so it needs no override.
+**Self-managed CI** — repos with non-standard CI requirements (multi-component stacks, non-Python toolchains) own their `.github/workflows/ci.yml` directly. github-config manages only shared configs (`renovate.json`, `auto-approve.yml`, the PR template) for these repos via `files-all.yaml`. Currently self-managed: github-config (Go-based gh-infra), homelabconfigs (Terraform + Ansible), chartright (pnpm/TypeScript monorepo), buzz-plugin (TypeScript Buzz plugins). **Public self-managed repos need a per-repo `rulesets` override in their `repos-public.yaml` entry** unless their CI emits the contexts the default ruleset requires (`checks`). github-config's and buzz-plugin's CI emit `checks`, so they need no override.
 
 **E2E testing** — the `e2e` job in `ci-python.yml` is opt-in via `vars: e2e: "true"` in `files-ci.yaml`. Currently `ai-agent-rules`, `SNORE`, and `shell-configs` opt in. The default `main` ruleset requires only the `checks` context; each opted-in repo has a per-repo `rulesets` override in `repos-public.yaml` that additionally requires `e2e` (defined as `&main_e2e_ruleset` on `ai-agent-rules`; `SNORE` has its own copy of that ruleset that also requires `mobile`, the summary job of its `mobile.yml`, and that copy does not pick up later changes to the shared one). The managed `Justfile` keeps e2e out of the fast run (`test: uv run pytest -m "not e2e"`) and runs them separately (`test-e2e`; `test-all` runs everything). Repos without e2e-marked tests pass trivially (the recipe tolerates pytest exit code 5 = no tests collected). To add e2e tests to a repo: create `tests/e2e/`, mark tests with `@pytest.mark.e2e`, register the marker in pyproject, and use `-m 'not e2e'` (not `--ignore`) in `addopts`.
 
