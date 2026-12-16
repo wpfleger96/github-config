@@ -8,7 +8,7 @@ spec:
   repositories:
     - name: ai-agent-rules
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             e2e: "true"
     - claude-code-status-line
@@ -18,36 +18,37 @@ spec:
     - BOOTLEG
     - name: envsync
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             system_packages: "libsqlcipher-dev"
     - name: recall
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             git_identity: "true"
     - name: shell-configs
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             shell: "true"
             e2e: "true"
     - name: SNORE
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             web: "ui"
             web_pm: "pnpm"
             e2e: "true"
     - name: syncify
       overrides:
-        - path: .github/workflows/ci.yml
+        - path: .github/workflows/shared-ci.yml
           vars:
             web: "ui/web"
             web_pm: "npm"
 
   files:
-    - path: .github/workflows/ci.yml
+    - path: .github/workflows/shared-ci.yml
+      moved_from: .github/workflows/ci.yml
       source: ./templates/ci-python.yml
 
   via: push

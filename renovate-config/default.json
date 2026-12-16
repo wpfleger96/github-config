@@ -34,6 +34,11 @@
   ],
   "packageRules": [
     {
+      "description": "Workflows named shared-* are synced from github-config; they are updated once, in its github/templates/. Security-alert updates bypass this on purpose and get reverted by the next sync.",
+      "matchFileNames": [".github/workflows/shared-*.yml"],
+      "enabled": false
+    },
+    {
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null
     },
