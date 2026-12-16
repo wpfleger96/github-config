@@ -11,7 +11,8 @@ spec:
     - pagerduty-mcp-server
 
   files:
-    - path: .github/workflows/publish.yml
+    - path: .github/workflows/shared-publish.yml
+      moved_from: .github/workflows/publish.yml
       source: ./templates/publish.yml
 
   via: push

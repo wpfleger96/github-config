@@ -38,12 +38,13 @@ spec:
             package_name: snore
         # Auto-release temporarily disabled: render the workflow as manual-only
         # instead of push-to-main. Remove this override to re-enable.
-        - path: .github/workflows/release.yml
+        - path: .github/workflows/shared-release.yml
           vars:
             manual_only: "true"
 
   files:
-    - path: .github/workflows/release.yml
+    - path: .github/workflows/shared-release.yml
+      moved_from: .github/workflows/release.yml
       source: ./templates/release.yml
     - path: release-please-config.json
       source: ./templates/release-please-config.json
