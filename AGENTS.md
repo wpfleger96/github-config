@@ -30,7 +30,7 @@ gh infra apply github/ --force-secrets     # Re-apply secrets (values can't be d
 | meowdb | public | CI+Deps+Justfile+Hooks+Release | — |
 | buzz-plugins | public | Deps (CI self-managed) | — |
 | recall | private | CI (CI+Deps+Justfile) | `vars: git_identity: "true"` on ci.yml |
-| homelabconfigs | private | Deps (CI + Justfile self-managed) | `source: ./templates/renovate-homelabconfigs.json` on renovate.json (repo-specific `packageRules`) |
+| homelabconfigs | private | Deps (CI + Justfile self-managed) | — |
 | syncify | private | CI+Deps+Hooks (Justfile self-managed) | `vars: web: "ui/web", web_pm: "npm"` on ci.yml |
 | envsync | private | CI (CI+Deps+Justfile+Hooks) | `vars: system_packages: "libsqlcipher-dev"` on ci.yml |
 | BOOTLEG | private | CI (CI+Deps+Justfile+Hooks) | — |
@@ -43,7 +43,7 @@ gh infra apply github/ --force-secrets     # Re-apply secrets (values can't be d
 
 ```
 github/
-  files-all.yaml       # renovate.json + auto-approve.yml + pull_request_template.md → 14 repos
+  files-all.yaml       # renovate.json (seed only) + auto-approve.yml + pull_request_template.md → 14 repos
                        # (all but github-config, medical, financial, learning-journal)
   files-ci.yaml        # ci.yml → 11 repos (github-config, homelabconfigs, chartright, buzz-plugins self-manage CI)
   files-full.yaml      # publish.yml → 3 PyPI repos
@@ -58,7 +58,6 @@ github/
   repos-private.yaml   # RepositorySet: 9 private repos. Defaults = shared settings + private profile
   templates/           # ci-python.yml, Justfile, auto-approve.yml, publish.yml, pre-commit-hook,
                        # release.yml, release-please-config.json, renovate.json,
-                       # renovate-homelabconfigs.json,
                        # pull_request_template.md, ISSUE_TEMPLATE/ (bug_report.yml,
                        # feature_request.yml, config.yml)
 renovate-config/
@@ -98,7 +97,7 @@ renovate-config/
 ```
 Exception: `pull_request_template.md` has no header. `squash_merge_commit_message: PR_BODY` makes the PR body the squash commit body, so any header or comment would land in every commit on `main`.
 
-**Self-managed CI** — repos with non-standard CI requirements (multi-component stacks, non-Python toolchains) own their `.github/workflows/ci.yml` directly. github-config manages only shared configs (`renovate.json`, `auto-approve.yml`, the PR template) for these repos via `files-all.yaml`. Currently self-managed: github-config (Go-based gh-infra), homelabconfigs (Terraform + Ansible), chartright (pnpm/TypeScript monorepo), buzz-plugins (TypeScript Buzz plugins). **Public self-managed repos need a per-repo `rulesets` override in their `repos-public.yaml` entry** unless their CI emits the contexts the default ruleset requires (`checks`). github-config's CI emits `checks`, so it needs no override. buzz-plugins' future CI must emit `checks` too; until it has CI, PRs there need an admin bypass.
+**Self-managed CI** — repos with non-standard CI requirements (multi-component stacks, non-Python toolchains) own their `.github/workflows/ci.yml` directly. github-config only seeds `renovate.json` for these repos and keeps the other shared configs (`auto-approve.yml`, the PR template) synced via `files-all.yaml`. Currently self-managed: github-config (Go-based gh-infra), homelabconfigs (Terraform + Ansible), chartright (pnpm/TypeScript monorepo), buzz-plugins (TypeScript Buzz plugins). **Public self-managed repos need a per-repo `rulesets` override in their `repos-public.yaml` entry** unless their CI emits the contexts the default ruleset requires (`checks`). github-config's CI emits `checks`, so it needs no override. buzz-plugins' future CI must emit `checks` too; until it has CI, PRs there need an admin bypass.
 
 **E2E testing** — the `e2e` job in `ci-python.yml` is opt-in via `vars: e2e: "true"` in `files-ci.yaml`. Currently `ai-agent-rules`, `SNORE`, and `shell-configs` opt in. The default `main` ruleset requires only the `checks` context; each opted-in repo has a per-repo `rulesets` override in `repos-public.yaml` that additionally requires `e2e` (defined as `&main_e2e_ruleset` on `ai-agent-rules`; `SNORE` has its own copy of that ruleset that also requires `mobile`, the summary job of its `mobile.yml`, and that copy does not pick up later changes to the shared one). The managed `Justfile` keeps e2e out of the fast run (`test: uv run pytest -m "not e2e"`) and runs them separately (`test-e2e`; `test-all` runs everything). Repos without e2e-marked tests pass trivially (the recipe tolerates pytest exit code 5 = no tests collected). To add e2e tests to a repo: create `tests/e2e/`, mark tests with `@pytest.mark.e2e`, register the marker in pyproject, and use `-m 'not e2e'` (not `--ignore`) in `addopts`.
 
@@ -140,7 +139,7 @@ Exception: `pull_request_template.md` has no header. `squash_merge_commit_messag
 | Distribute a new file | `github/templates/` + new or existing `files-*.yaml` (a new FileSet sets `metadata.name`) |
 | Update CI template | `github/templates/ci-python.yml` |
 | Update shared Justfile | `github/templates/Justfile` |
-| Update Renovate preset | `renovate-config/default.json` (all repos); one repo's extra rules go in a per-repo `renovate.json` override in `files-all.yaml`, never in the repo itself (the next apply overwrites it) |
+| Update Renovate preset | `renovate-config/default.json` (all repos); `files-all.yaml` only seeds `renovate.json` (`reconcile: create_only`), so each repo adds its own rules to its own `renovate.json` |
 | Update PR/issue templates | `github/templates/pull_request_template.md` (via `files-all.yaml`), `github/templates/ISSUE_TEMPLATE/` (via `files-issues.yaml`; labels they apply live in `defaults.spec.labels` of both `repos-*.yaml` files) |
 | Change branch protection | `github/repos-public.yaml` → `defaults.spec.rulesets` (per-repo: entry `spec.rulesets`) |
 | Add repo secret/variable | per-repo `spec` in `github/repos-public.yaml` / `github/repos-private.yaml`, or `defaults.spec` for all repos in one visibility (secret values must be `${ENV_*}` refs) |

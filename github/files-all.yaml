@@ -13,10 +13,7 @@ spec:
     - recall
     - SNORE
     - shell-configs
-    - name: homelabconfigs
-      overrides:
-        - path: renovate.json
-          source: ./templates/renovate-homelabconfigs.json
+    - homelabconfigs
     - syncify
     - meowdb
     - envsync
@@ -27,6 +24,7 @@ spec:
   files:
     - path: renovate.json
       source: ./templates/renovate.json
+      reconcile: create_only
     - path: .github/workflows/auto-approve.yml
       source: ./templates/auto-approve.yml
     - path: .github/pull_request_template.md
