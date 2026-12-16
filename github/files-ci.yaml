@@ -48,7 +48,6 @@ spec:
 
   files:
     - path: .github/workflows/shared-ci.yml
-      moved_from: .github/workflows/ci.yml
       source: ./templates/ci-python.yml
 
   via: push

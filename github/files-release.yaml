@@ -44,7 +44,6 @@ spec:
 
   files:
     - path: .github/workflows/shared-release.yml
-      moved_from: .github/workflows/release.yml
       source: ./templates/release.yml
     - path: release-please-config.json
       source: ./templates/release-please-config.json

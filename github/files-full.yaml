@@ -12,7 +12,6 @@ spec:
 
   files:
     - path: .github/workflows/shared-publish.yml
-      moved_from: .github/workflows/publish.yml
       source: ./templates/publish.yml
 
   via: push
