@@ -75,7 +75,7 @@ defaults:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
@@ -128,7 +128,7 @@ repositories:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
@@ -181,7 +181,7 @@ repositories:
     - renovate
     - gh-infra
     # Every action in this repo's workflows is pinned to a full commit SHA:
-    # the release-app token they mint can read every managed repo.
+    # the infra-app token they mint can read every managed repo.
     actions:
       enabled: true
       sha_pinning_required: true
@@ -204,7 +204,7 @@ repositories:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
