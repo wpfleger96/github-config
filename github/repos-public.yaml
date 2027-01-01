@@ -75,7 +75,7 @@ defaults:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
@@ -128,7 +128,7 @@ repositories:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
@@ -204,7 +204,7 @@ repositories:
       bypass_actors:
       - role: admin
         bypass_mode: always
-      - app: id:3648544
+      - app: id:6501186
         bypass_mode: always
       conditions:
         ref_name:
