@@ -15,7 +15,7 @@ metadata:
 # can't apply them to private repos: rulesets 403, fork_pr_approval is
 # rejected, allow_auto_merge is silently ignored (infinite plan drift), and
 # secret scanning and push protection aren't offered on user-owned private
-# repos. Private vulnerability reporting, workflow write permissions, and the
+# repos. Private vulnerability reporting and the
 # release-app variables/secret are public-only by policy choice.
 defaults:
   reconcile:
@@ -64,7 +64,7 @@ defaults:
       enabled: true
       allowed_actions: all
       sha_pinning_required: false
-      workflow_permissions: write
+      workflow_permissions: read
       can_approve_pull_requests: true
       fork_pr_approval: all_external_contributors
     # An entry's same-named ruleset replaces this one wholesale.
